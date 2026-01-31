@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="TavinX Painel - Controle de Mira">
+    <meta name="theme-color" content="#E60000">
+    <title>Painel - TavinX</title>
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="manifest" href="manifest.json">
+
+    <style>
+        /* Specific Panel Styles */
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background: rgba(18, 18, 18, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(230, 0, 0, 0.2);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--spacing-md);
+        }
+
+        .user-status-pill {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 6px 16px;
+            border-radius: 99px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--color-success);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--color-success);
+            animation: pulse 2s infinite;
+        }
+
+        .main-content {
+            padding-top: 100px;
+            padding-bottom: 40px;
+            min-height: 100vh;
+        }
+
+        .feature-grid {
+            display: grid;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-lg);
+        }
+
+        .feature-card {
+            background: var(--color-bg-dark);
+            border: 1px solid #222;
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-lg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(230, 0, 0, 0.3);
+        }
+
+        .feature-card.active {
+            border-color: var(--color-primary);
+            background: linear-gradient(135deg, rgba(30, 30, 30, 1) 0%, rgba(20, 0, 0, 0.3) 100%);
+            box-shadow: var(--shadow-glow-red);
+        }
+
+        .feature-icon-box {
+            width: 50px;
+            height: 50px;
+            background: rgba(230, 0, 0, 0.1);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-primary);
+            margin-right: var(--spacing-md);
+        }
+
+        /* Toggle Button */
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 34px;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 34px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: #888;
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        input:checked+.slider {
+            background: var(--gradient-main);
+            box-shadow: var(--shadow-glow-red);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(26px);
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Start Button Section */
+        .start-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: var(--spacing-3xl);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .start-status {
+            margin-bottom: var(--spacing-lg);
+            background: rgba(30, 30, 30, 0.8);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid #444;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        .start-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #666;
+            /* Idle */
+        }
+
+        .start-status-dot.active {
+            background: var(--color-success);
+            box-shadow: 0 0 8px var(--color-success);
+        }
+
+        .start-status-dot.loading {
+            background: var(--color-warning);
+            animation: pulse 1s infinite;
+        }
+
+        .btn-start {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: var(--gradient-main);
+            border: 8px solid rgba(230, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: var(--shadow-lg), 0 0 30px rgba(230, 0, 0, 0.2);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-start:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 20px 40px rgba(230, 0, 0, 0.6);
+            border-color: rgba(230, 0, 0, 0.5);
+        }
+
+        .btn-start:active {
+            transform: scale(0.95);
+        }
+
+        .btn-start.disabled {
+            filter: grayscale(1);
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none;
+            background: #222;
+            border-color: #333;
+        }
+
+        .btn-start.active-pulse {
+            animation: pulse 1.5s infinite;
+            background: linear-gradient(135deg, #FF0000, #AA0000);
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.6);
+        }
+
+        .btn-text {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+
+        .spinner-lg {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        /* Footer */
+        .app-footer {
+            text-align: center;
+            padding: var(--spacing-lg);
+            color: #666;
+            font-size: 0.8rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="flex-center" style="gap: 10px;">
+            <div
+                style="width: 32px; height: 32px; background: var(--gradient-main); border-radius: 8px; display:flex; align-items:center; justify-content:center;">
+                <span class="material-icons-round" style="color:white; font-size: 20px;">ads_click</span>
+            </div>
+            <span class="h3" style="color: white; letter-spacing: -0.5px;">TavinX</span>
+        </div>
+
+        <div class="user-status-pill">
+            <div class="status-dot"></div>
+            <span class="text-xs" style="color: #ccc; font-weight: 500;">Online</span>
+        </div>
+
+        <button id="logoutBtn" class="btn"
+            style="padding: 8px; background: transparent; border: 1px solid #444; color: #aaa;">
+            <span class="material-icons-round">logout</span>
+        </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container main-content">
+
+        <div class="anim-slide-up" style="animation-delay: 0.1s;">
+            <h2 class="h2">Configurações de Mira</h2>
+
+            <div class="feature-grid">
+                <!-- Feature 1 -->
+                <div class="feature-card">
+                    <div style="display: flex; align-items: center;">
+                        <div class="feature-icon-box">
+                            <span class="material-icons-round">gps_fixed</span>
+                        </div>
+                        <div>
+                            <div class="text-lg">Mira Full Capa</div>
+                            <div class="text-sm">Foco 100% cabeça</div>
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" data-feature="full_capa">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card">
+                    <div style="display: flex; align-items: center;">
+                        <div class="feature-icon-box">
+                            <span class="material-icons-round">radar</span>
+                        </div>
+                        <div>
+                            <div class="text-lg">60% Capa</div>
+                            <div class="text-sm">Precisão equilibrada</div>
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" data-feature="percent_capa">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card">
+                    <div style="display: flex; align-items: center;">
+                        <div class="feature-icon-box">
+                            <span class="material-icons-round">blur_on</span>
+                        </div>
+                        <div>
+                            <div class="text-lg">No Recoil</div>
+                            <div class="text-sm">Zero recuo de arma</div>
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" data-feature="no_recoil">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="feature-card">
+                    <div style="display: flex; align-items: center;">
+                        <div class="feature-icon-box">
+                            <span class="material-icons-round">accessibility_new</span>
+                        </div>
+                        <div>
+                            <div class="text-lg">Full Peito</div>
+                            <div class="text-sm">Foco no torso</div>
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" data-feature="full_peito">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Start Section -->
+        <div class="start-section anim-slide-up" style="animation-delay: 0.3s;">
+            <div class="start-status">
+                <div class="start-status-dot" id="startDot"></div>
+                <span id="startStatusText">Aguardando configuração...</span>
+            </div>
+
+            <div id="startBtn" class="btn-start disabled">
+                <span class="material-icons-round" style="font-size: 48px">play_arrow</span>
+                <span class="btn-text">INICIAR</span>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="app-footer">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span>v2.0.5</span>
+            <span>Uso Educacional Apenas</span>
+        </div>
+    </footer>
+
+    <script type="module" src="js/panel.js"></script>
+    <script>
+        // Service Worker Reg
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js');
+            });
+        }
+    </script>
+</body>
+
+</html>

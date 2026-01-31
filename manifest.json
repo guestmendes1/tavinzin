@@ -1,0 +1,22 @@
+{
+  "name": "TavinX Painel",
+  "short_name": "TavinX",
+  "description": "Painel Auxiliar de Mira para Free Fire",
+  "start_url": "./login.html",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#E60000",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
